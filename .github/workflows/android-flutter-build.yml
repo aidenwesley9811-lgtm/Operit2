@@ -168,6 +168,16 @@ jobs:
           path: tools/release/work/android-v8
           key: ${{ runner.os }}-${{ runner.arch }}-android-v8-${{ hashFiles('tools/build_scripts/prepare_android_v8.py', 'apps/flutter/native/operit-flutter-bridge/Cargo.lock') }}
 
+      - name: Install Android SDK CMake 3.22.1
+        shell: pwsh
+        run: |
+          $sdkmanager = Join-Path $env:ANDROID_HOME "cmdline-tools\latest\bin\sdkmanager.bat"
+          if (-not (Test-Path $sdkmanager)) { throw "sdkmanager not found at $sdkmanager" }
+          ("y`n" * 20) | & $sdkmanager "cmake;3.22.1" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "sdkmanager failed with exit code $LASTEXITCODE" }
+          $cmake = Join-Path $env:ANDROID_HOME "cmake\3.22.1\bin\cmake.exe"
+          if (-not (Test-Path $cmake)) { throw "cmake 3.22.1 not installed at $cmake" }
+
       - name: Install repository TypeScript compiler
         shell: pwsh
         run: npm install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
