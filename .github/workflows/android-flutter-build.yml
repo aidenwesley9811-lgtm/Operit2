@@ -182,6 +182,24 @@ jobs:
         shell: pwsh
         run: npm install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
 
+      - name: Ensure Android CMake toolchain
+        shell: pwsh
+        run: |
+          $sdkRoot = ($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "C:\Android\android-sdk") | Where-Object { $_ } | Select-Object -First 1
+          $cmakeBin = Join-Path $sdkRoot "cmake\3.22.1\bin"
+          $cmakeExe = Join-Path $cmakeBin "cmake.exe"
+          $ninjaExe = Join-Path $cmakeBin "ninja.exe"
+          if (-not ((Test-Path -LiteralPath $cmakeExe) -and (Test-Path -LiteralPath $ninjaExe))) {
+            $sdkmanager = Get-ChildItem -Path (Join-Path $sdkRoot "cmdline-tools") -Recurse -Filter "sdkmanager.bat" -ErrorAction SilentlyContinue |
+              Sort-Object FullName | Select-Object -First 1 -ExpandProperty FullName
+            if (-not $sdkmanager) { throw "sdkmanager.bat not found under $sdkRoot\cmdline-tools" }
+            ("y`n" * 20) | & $sdkmanager "--sdk_root=$sdkRoot" --licenses | Out-Null
+            & $sdkmanager "--sdk_root=$sdkRoot" "cmake;3.22.1"
+            if ($LASTEXITCODE -ne 0) { throw "sdkmanager failed to install cmake;3.22.1 (exit code $LASTEXITCODE)" }
+          }
+          foreach ($tool in @($cmakeExe, $ninjaExe)) {
+            if (-not (Test-Path -LiteralPath $tool)) { throw "Missing Android build tool: $tool" }
+          }
       - name: Build and package Android app
         shell: pwsh
         run: |
