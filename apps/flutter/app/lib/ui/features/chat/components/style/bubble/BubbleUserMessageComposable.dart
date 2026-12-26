@@ -645,7 +645,7 @@ class _MessageAvatar extends StatelessWidget {
           ? ChatAvatarImage(avatarUri: avatarImagePath, fit: BoxFit.cover)
           : avatarImagePath != null && avatarImagePath.isNotEmpty
           ? ThemeAssetImage(storagePath: avatarImagePath, fit: BoxFit.cover)
-          : Icon(icon, color: tint, size: 22),
+          : Icon(icon, color: tint, size: themeBubbleAvatarSize * 0.6875),
     );
   }
 }
