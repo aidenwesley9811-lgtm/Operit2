@@ -3,7 +3,7 @@
 const double themeTabletBreakpoint = 600;
 
 /// Shared message geometry for the transcript and the Studio sample.
-const double themeBubbleAvatarSize = 32;
+const double themeBubbleAvatarSize = 48;
 const double themeBubbleAvatarGap = 8;
 const double themeBubbleNormalWidthFactor = 0.85;
 
