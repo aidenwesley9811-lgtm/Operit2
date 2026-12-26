@@ -224,6 +224,8 @@ android {
         }
 
         release {
+            applicationIdSuffix = ".mod"
+            manifestPlaceholders["operitAppLabel"] = "Operit2 Mod"
             signingConfig = signingConfigs.getByName("release")
             proguardFiles("proguard-rules.pro")
             if (operitExternalRuntime) {
